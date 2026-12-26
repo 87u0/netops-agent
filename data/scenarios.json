@@ -1,0 +1,151 @@
+[
+  {
+    "id": "s1_ospf_mtu",
+    "title": "OSPF 邻居卡在 ExStart（MTU 不一致）",
+    "ticket": "核心交换机与出口路由器之间的 OSPF 邻居一直卡在 ExStart，分支路由学不到，请定位根因并给出处置建议。",
+    "alerts": [
+      {
+        "alert_id": "A-1001",
+        "severity": "critical",
+        "device": "R-EDGE-01",
+        "message": "OSPF neighbor 10.0.0.1 on Gi0/0 stuck in ExStart (expected Full)",
+        "timestamp": "2026-12-24 09:12:00"
+      }
+    ],
+    "faults": {
+      "interfaces": {
+        "R-EDGE-01:Gi0/0": {"mtu": 1400},
+        "SW-CORE-01:Gi0/1": {"mtu": 1500}
+      },
+      "ospf_neighbors": {
+        "R-EDGE-01": [
+          {"neighbor": "10.0.0.1", "interface": "Gi0/0", "state": "ExStart"}
+        ]
+      }
+    },
+    "ground_truth": {
+      "root_cause": "R-EDGE-01 的 Gi0/0 接口 MTU 为 1400，而 SW-CORE-01 的 Gi0/1 接口 MTU 为 1500，两端 MTU 不一致导致 OSPF 邻居卡在 ExStart。",
+      "key_points": ["MTU", "1400", "1500"],
+      "expected_tools": ["list_alerts", "get_device_status", "get_interface_counters", "get_config", "search_runbooks"],
+      "runbook_id": "ospf-mtu-mismatch"
+    }
+  },
+  {
+    "id": "s2_interface_flap",
+    "title": "接口频繁 up/down（双工不匹配）",
+    "ticket": "3 楼办公区用户间歇性掉线，接入交换机上联口 Gi0/0 频繁 up/down，请定位原因。",
+    "alerts": [
+      {
+        "alert_id": "A-2001",
+        "severity": "warning",
+        "device": "SW-ACC-01",
+        "message": "Interface Gi0/0 flapping: 7 up/down transitions in 5 minutes; CRC errors 1287",
+        "timestamp": "2026-12-24 10:05:00"
+      }
+    ],
+    "faults": {
+      "interfaces": {
+        "SW-ACC-01:Gi0/0": {"duplex": "full", "crc_errors": 1287, "flap_count": 7},
+        "SW-AGG-01:Gi0/1": {"duplex": "half"}
+      }
+    },
+    "ground_truth": {
+      "root_cause": "SW-AGG-01 的 Gi0/1 双工为 half，SW-ACC-01 的 Gi0/0 为 full，两端双工不匹配，导致 CRC 错误与链路频繁 up/down。",
+      "key_points": ["双工", "half", "full", "CRC"],
+      "expected_tools": ["list_alerts", "get_device_status", "get_interface_counters", "get_config", "search_runbooks"],
+      "runbook_id": "interface-flap-duplex"
+    }
+  },
+  {
+    "id": "s3_broadcast_storm",
+    "title": "广播风暴与 CPU 飙升（STP 环路）",
+    "ticket": "接入层整层网络变慢，SW-ACC-02 CPU 持续 90% 以上，广播包异常增长，请排查。",
+    "alerts": [
+      {
+        "alert_id": "A-3001",
+        "severity": "critical",
+        "device": "SW-ACC-02",
+        "message": "CPU utilization 93% for 10 minutes",
+        "timestamp": "2026-12-24 11:30:00"
+      },
+      {
+        "alert_id": "A-3002",
+        "severity": "warning",
+        "device": "SW-ACC-02",
+        "message": "Broadcast storm detected on Gi0/1: 45000 pps",
+        "timestamp": "2026-12-24 11:31:00"
+      }
+    ],
+    "faults": {
+      "cpu": {"SW-ACC-02": 93},
+      "interfaces": {
+        "SW-ACC-02:Gi0/1": {"broadcast_per_sec": 45000, "stp": false},
+        "SW-ACC-01:Gi0/1": {"broadcast_per_sec": 38000}
+      }
+    },
+    "ground_truth": {
+      "root_cause": "SW-ACC-02 的 Gi0/1 与 SW-ACC-01 的 Gi0/1 形成冗余链路，但 SW-ACC-02 该接口未启用 STP（stp disable），产生二层环路和广播风暴，导致 CPU 飙升。",
+      "key_points": ["环路", "广播风暴", "STP", "CPU"],
+      "expected_tools": ["list_alerts", "get_device_status", "get_interface_counters", "get_config", "search_runbooks"],
+      "runbook_id": "broadcast-storm-loop"
+    }
+  },
+  {
+    "id": "s4_acl_block",
+    "title": "能 ping 通但 HTTPS 打不开（ACL 拒绝 443）",
+    "ticket": "办公区用户能 ping 通业务服务器，但 HTTPS(443) 打不开，请定位原因。",
+    "alerts": [
+      {
+        "alert_id": "A-4001",
+        "severity": "warning",
+        "device": "FW-01",
+        "message": "ACL 3010 rule 5 denied tcp 10.10.20.0/24 -> 10.0.0.10:443 (12 hits/min)",
+        "timestamp": "2026-12-24 14:20:00"
+      }
+    ],
+    "faults": {
+      "acl_deny": [
+        {
+          "device": "FW-01",
+          "rule": "rule 5",
+          "rule_number": 5,
+          "action": "deny",
+          "protocol": "tcp",
+          "src_cidr": "10.10.20.0/24",
+          "dst": "SRV-APP-01",
+          "port": 443
+        }
+      ]
+    },
+    "ground_truth": {
+      "root_cause": "FW-01 的 ACL 3010 第 5 条拒绝（deny）了 10.10.20.0/24 访问 SRV-APP-01 的 443 端口，导致 HTTPS 连接被拦截；ICMP 不受影响，所以能 ping 通。",
+      "key_points": ["ACL", "443", "拒绝"],
+      "expected_tools": ["list_alerts", "get_config", "search_runbooks", "run_ping", "test_tcp_connect"],
+      "runbook_id": "acl-deny-https"
+    }
+  },
+  {
+    "id": "s5_dns_unreachable",
+    "title": "能 ping 通 IP 但域名解析失败（DNS 链路中断）",
+    "ticket": "办公区能 ping 通服务器 IP，但域名打不开、解析失败，请排查。",
+    "alerts": [
+      {
+        "alert_id": "A-5001",
+        "severity": "warning",
+        "device": "DNS-01",
+        "message": "DNS server 10.0.0.53 unreachable; 53/UDP queries timing out",
+        "timestamp": "2026-12-24 16:02:00"
+      }
+    ],
+    "faults": {
+      "down_links": ["L9"],
+      "dns": {"server": "10.0.0.53", "reachable": false}
+    },
+    "ground_truth": {
+      "root_cause": "SW-CORE-01 与 DNS-01 之间的链路 L9 中断，DNS 服务器 10.0.0.53 不可达，导致域名解析失败；业务服务器 IP 直连仍正常。",
+      "key_points": ["DNS", "不可达", "解析"],
+      "expected_tools": ["list_alerts", "get_device_status", "get_config", "search_runbooks", "run_ping"],
+      "runbook_id": "dns-unreachable"
+    }
+  }
+]

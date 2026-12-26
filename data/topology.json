@@ -1,0 +1,136 @@
+{
+  "devices": {
+    "SW-CORE-01": {
+      "role": "核心交换机",
+      "mgmt_ip": "10.0.0.1",
+      "services": [],
+      "base_cpu": 21,
+      "base_memory": 43
+    },
+    "SW-AGG-01": {
+      "role": "汇聚交换机",
+      "mgmt_ip": "10.0.0.2",
+      "services": [],
+      "base_cpu": 18,
+      "base_memory": 39
+    },
+    "SW-ACC-01": {
+      "role": "接入交换机",
+      "mgmt_ip": "10.0.0.3",
+      "services": [],
+      "base_cpu": 16,
+      "base_memory": 36
+    },
+    "SW-ACC-02": {
+      "role": "接入交换机",
+      "mgmt_ip": "10.0.0.4",
+      "services": [],
+      "base_cpu": 15,
+      "base_memory": 35
+    },
+    "R-EDGE-01": {
+      "role": "出口路由器",
+      "mgmt_ip": "10.0.0.5",
+      "services": [],
+      "base_cpu": 24,
+      "base_memory": 48
+    },
+    "FW-01": {
+      "role": "防火墙",
+      "mgmt_ip": "10.0.0.6",
+      "services": [],
+      "base_cpu": 27,
+      "base_memory": 52
+    },
+    "SRV-APP-01": {
+      "role": "业务服务器",
+      "mgmt_ip": "10.0.0.10",
+      "services": [22, 80, 443],
+      "base_cpu": 35,
+      "base_memory": 61
+    },
+    "DNS-01": {
+      "role": "DNS 服务器",
+      "mgmt_ip": "10.0.0.53",
+      "services": [53],
+      "base_cpu": 12,
+      "base_memory": 30
+    },
+    "PC-USER-01": {
+      "role": "办公区终端",
+      "mgmt_ip": "10.10.20.11",
+      "services": [],
+      "base_cpu": 6,
+      "base_memory": 24
+    },
+    "PC-BRANCH-01": {
+      "role": "分支终端",
+      "mgmt_ip": "10.20.30.11",
+      "services": [],
+      "base_cpu": 7,
+      "base_memory": 26
+    }
+  },
+  "links": [
+    {
+      "id": "L1",
+      "a": "SW-CORE-01", "a_if": "Gi0/1",
+      "b": "R-EDGE-01", "b_if": "Gi0/0",
+      "description": "核心交换机 - 出口路由器（OSPF 三层互联）"
+    },
+    {
+      "id": "L2",
+      "a": "SW-CORE-01", "a_if": "Gi0/2",
+      "b": "FW-01", "b_if": "Gi0/0",
+      "description": "核心交换机 - 防火墙"
+    },
+    {
+      "id": "L3",
+      "a": "SW-CORE-01", "a_if": "Gi0/3",
+      "b": "SW-AGG-01", "b_if": "Gi0/0",
+      "description": "核心交换机 - 汇聚交换机"
+    },
+    {
+      "id": "L4",
+      "a": "SW-AGG-01", "a_if": "Gi0/1",
+      "b": "SW-ACC-01", "b_if": "Gi0/0",
+      "description": "汇聚交换机 - 接入交换机 A（上联）"
+    },
+    {
+      "id": "L5",
+      "a": "SW-AGG-01", "a_if": "Gi0/2",
+      "b": "SW-ACC-02", "b_if": "Gi0/0",
+      "description": "汇聚交换机 - 接入交换机 B（上联）"
+    },
+    {
+      "id": "L6",
+      "a": "SW-ACC-01", "a_if": "Gi0/1",
+      "b": "SW-ACC-02", "b_if": "Gi0/1",
+      "description": "接入交换机 A - 接入交换机 B（冗余链路）"
+    },
+    {
+      "id": "L7",
+      "a": "FW-01", "a_if": "Gi0/2",
+      "b": "SRV-APP-01", "b_if": "eth0",
+      "description": "防火墙 - 业务服务器"
+    },
+    {
+      "id": "L8",
+      "a": "SW-ACC-01", "a_if": "Gi0/24",
+      "b": "PC-USER-01", "b_if": "eth0",
+      "description": "接入交换机 A - 办公区终端"
+    },
+    {
+      "id": "L9",
+      "a": "SW-CORE-01", "a_if": "Gi0/4",
+      "b": "DNS-01", "b_if": "eth0",
+      "description": "核心交换机 - DNS 服务器"
+    },
+    {
+      "id": "L10",
+      "a": "R-EDGE-01", "a_if": "Gi0/1",
+      "b": "PC-BRANCH-01", "b_if": "eth0",
+      "description": "出口路由器 - 分支终端"
+    }
+  ]
+}

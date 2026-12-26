@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ospf-mtu-mismatch",
+    "title": "OSPF 邻居卡在 ExStart/Exchange（MTU 不一致）",
+    "keywords": ["ospf", "neighbor", "exstart", "exchange", "mtu", "邻居", "mtu 不一致", "卡在"],
+    "content": "现象：OSPF 邻居无法到达 Full，常见卡在 ExStart/Exchange，日志可能出现 MTU mismatch。\n排查：1) show ip ospf neighbor 查看邻居状态与接口；2) 对比链路两端接口 MTU（show interface <if>）；3) 检查中间二层设备是否修改了 MTU；4) 确认 Area ID、Hello/Dead 定时器一致。\n处置：将两端接口 MTU 改为一致（常见 1500）；在邻居设备上 reset ospf process 或 shutdown/no shutdown 接口；确认邻居恢复 Full 且路由重新学习。\n提示：MTU 不一致时小包可通，所以 ping 正常但 OSPF 邻接失败是典型表现。"
+  },
+  {
+    "id": "interface-flap-duplex",
+    "title": "接口频繁 up/down 与 CRC 错误（双工不匹配）",
+    "keywords": ["interface", "flap", "crc", "duplex", "双工", "掉线", "up/down", "重传"],
+    "content": "现象：接口频繁 up/down，用户间歇性掉线，接口计数出现大量 CRC/input errors，日志有 %LINEPROTO-5-UPDOWN。\n排查：1) show interface <if> 查看 CRC、input errors、duplex、speed、flap 计数；2) 对比两端 duplex/speed，确认是否 auto 与固定配置混用；3) 检查光模块、跳线与网线质量；4) 查看日志中的 up/down 时间点。\n处置：两端统一 duplex/speed（优先双端 auto，或双端固定一致）；更换故障线缆或光模块；观察 5 分钟确认 CRC 不再增长、flap 清零。\n提示：双工不匹配会导致 CRC 错误、链路抖动与吞吐下降。"
+  },
+  {
+    "id": "broadcast-storm-loop",
+    "title": "广播风暴与 CPU 飙升（二层环路 / STP 问题）",
+    "keywords": ["broadcast", "storm", "stp", "loop", "cpu", "广播", "环路", "广播风暴"],
+    "content": "现象：交换机 CPU 持续 80% 以上，广播/组播包速率异常，STP 拓扑变更频繁，整层网络变慢。\n排查：1) show process cpu 确认 CPU 是否被中断/协议处理占满；2) show interface 查看 broadcast/multicast 速率；3) show spanning-tree 并检查接入口是否关闭 STP；4) 检查是否存在冗余链路形成环路。\n处置：在冗余端口启用 STP/RSTP，或 shutdown 冗余链路；接入端口配置 BPDU Guard/边缘端口；清除环路后确认 CPU 与广播速率回落。\n提示：二层环路会引发广播风暴，典型表现是 CPU 飙升 + 广播包暴涨，而不是单纯设备硬件故障。"
+  },
+  {
+    "id": "acl-deny-https",
+    "title": "能 ping 通但 HTTPS 打不开（ACL 拦截 443）",
+    "keywords": ["acl", "deny", "443", "https", "防火墙", "无法访问", "策略"],
+    "content": "现象：能 ping 通目标 IP，但 TCP 443（HTTPS）连接失败；防火墙日志出现 ACL DENY 记录。\n排查：1) 从源端 ping 目标 IP，确认三层可达；2) 测试目标 443 端口，确认端口不通；3) show access-lists/防火墙策略，按源、目的、端口定位命中规则；4) 检查 ACL 顺序，确认是否有更靠前的 deny 规则。\n处置：在 ACL 中插入允许规则（放在 deny 之前）或收窄 deny 规则范围；确认源网段、目的地址、端口匹配实际业务；验证 443 恢复且 denies 计数不再增长。\n提示：ping 通但端口不通，优先查 ACL/安全策略/端口是否监听，而不是先查路由。"
+  },
+  {
+    "id": "dns-unreachable",
+    "title": "能 ping 通 IP 但域名解析失败（DNS 不可达）",
+    "keywords": ["dns", "域名", "解析", "53", "unreachable", "nslookup", "不可达"],
+    "content": "现象：能 ping 通服务器 IP，但域名无法访问，nslookup 超时，DNS 服务器不可达。\n排查：1) 分别 ping DNS 服务器 IP 与业务服务器 IP，确认是否只有 DNS 不通；2) 检查终端与 DHCP 下发的 DNS 地址；3) 检查 DNS 服务器自身服务与链路状态；4) 检查防火墙是否放行 UDP/TCP 53。\n处置：恢复 DNS 服务器网络/服务；修正 DHCP 下发的 DNS 地址；临时可在终端切换可用 DNS 验证。\n提示：域名解析失败但 IP 直连正常，说明问题在 DNS 链路或服务，而非业务服务器。"
+  },
+  {
+    "id": "lacp-mismatch",
+    "title": "链路聚合 LACP 协商失败",
+    "keywords": ["lacp", "聚合", "eth-trunk", "协商", "member", "成员口"],
+    "content": "现象：聚合口成员端口状态异常，聚合链路带宽减半，日志提示 LACP negotiation failed。\n排查：检查两端聚合模式（LACP/手工）是否一致；成员口速率、双工、VLAN 配置是否一致；查看 LACP 状态与成员口选中情况。\n处置：统一两端聚合模式与成员口配置，重启成员口验证聚合口恢复。"
+  },
+  {
+    "id": "dhcp-exhausted",
+    "title": "DHCP 地址池耗尽",
+    "keywords": ["dhcp", "地址池", "租约", "ip 冲突", "分配失败", "pool"],
+    "content": "现象：新接入终端无法获取 IP，DHCP 服务器日志提示地址池耗尽或大量 discover 无响应。\n排查：查看地址池使用率与租约表；检查是否存在非法 DHCP 服务器；确认租期与地址回收策略。\n处置：扩大地址池或缩短租期；定位并隔离非法 DHCP 服务器；清理异常租约。"
+  }
+]
