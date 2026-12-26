@@ -53,7 +53,7 @@ python -m netops_agent.evaluate --provider llm
 - 工具召回：**100%**
 - 错误数：**0**
 - 平均工具调用：约 10–12 次
-- 单次平均耗时：约 6–7 秒
+- 单次平均耗时：约 6–8 秒
 - 最终一次报告：[eval_llm.md](../reports/eval_llm.md)（5/5）
 
 **首轮 vs 改进后：**

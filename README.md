@@ -148,7 +148,7 @@ python -m netops_agent.evaluate --provider mock
 - Runbook 引用正确：**5/5**
 - 工具召回：**100%**
 - 错误数：**0**
-- 单次平均耗时：约 6.0–7.1 秒
+- 单次平均耗时：约 6–8 秒
 - 首次接入时曾出现 3/5 根因 + 1 次超步数（`max_steps=8`）；随后补充 `list_devices`、IP→设备名归一化、`max_steps=12`，并修正关键点同义词判定，错误清零。过程记录见 [eval_llm_run1.md](reports/eval_llm_run1.md) 与 [eval_llm_run2.md](reports/eval_llm_run2.md)。
 
 > 注意：只有 5 个场景、单次运行、关键词/同义词匹配，样本很小；不要把它写成“模型准确率 100%”或“生产可用”。真实生产评测需要更大样本、多模型对比和人工复核。
