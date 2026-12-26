@@ -36,6 +36,7 @@ class ToolRegistryTest(unittest.TestCase):
             set(self.registry.tool_names()),
             {
                 "list_alerts",
+                "list_devices",
                 "get_device_status",
                 "get_interface_counters",
                 "get_config",
@@ -47,7 +48,7 @@ class ToolRegistryTest(unittest.TestCase):
 
     def test_openai_tool_schema(self):
         tools = self.registry.openai_tools()
-        self.assertEqual(len(tools), 7)
+        self.assertEqual(len(tools), 8)
         for tool in tools:
             self.assertEqual(tool["type"], "function")
             self.assertIn("name", tool["function"])
@@ -57,6 +58,13 @@ class ToolRegistryTest(unittest.TestCase):
         result = self.registry.execute(ToolCall("1", "list_alerts", {}))
         self.assertTrue(result.ok)
         self.assertEqual(len(result.output), 1)
+
+    def test_execute_list_devices(self):
+        result = self.registry.execute(ToolCall("1", "list_devices", {}))
+        self.assertTrue(result.ok)
+        names = [item["name"] for item in result.output]
+        self.assertEqual(len(names), 10)
+        self.assertIn("SW-CORE-01", names)
 
     def test_unknown_tool(self):
         result = self.registry.execute(ToolCall("1", "drop_database", {}))

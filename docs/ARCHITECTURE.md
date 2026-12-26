@@ -84,7 +84,7 @@ run(ticket):
 
 - **工具调用与最终结论分离**：有 `tool_calls` 就继续循环；没有就按最终诊断解析。
 - **错误可回传**：工具异常被包装成 `{"error": "..."}` 作为 observation，模型可以重试或换工具。
-- **步数保护**：`max_steps` 默认 8，防止模型死循环。
+- **步数保护**：`max_steps` 默认 12，防止模型死循环。
 - **结构化输出**：最终要求 JSON；`parse_diagnosis` 容忍 ```json 代码块与前后说明文字，解析失败降级为低置信度文本。
 
 ## 5. 工具
@@ -92,6 +92,7 @@ run(ticket):
 | 工具 | 参数 | 返回 |
 |---|---|---|
 | `list_alerts` | — | 告警列表 |
+| `list_devices` | — | 设备清单：设备名、角色、管理 IP |
 | `get_device_status` | `device` | CPU、内存、接口状态、OSPF 邻居、最近日志 |
 | `get_interface_counters` | `device`, `interface` | 状态、MTU、双工、CRC、flap、广播速率、STP |
 | `get_config` | `device`, `keyword?` | 按配置块返回的片段（如 `mtu` / `acl` / `stp` / `dns`） |
@@ -99,7 +100,7 @@ run(ticket):
 | `test_tcp_connect` | `src`, `dst`, `port` | 连接结果、拒绝原因（ACL / 端口未监听 / 不可达） |
 | `search_runbooks` | `query`, `top_k?` | Runbook id、标题、分数、摘要 |
 
-工具参数都使用 JSON Schema；LLM 只负责选择工具与参数，实际执行由 `ToolRegistry` 完成。**模型不能直接执行任意命令**——这是生产化的安全底线。
+工具参数都使用 JSON Schema；LLM 只负责选择工具与参数，实际执行由 `ToolRegistry` 完成。`get_device_status` / `get_interface_counters` / `get_config` 同时接受设备名与管理 IP（内部归一化为设备名），减少模型把 IP 当设备名传参的问题。**模型不能直接执行任意命令**——这是生产化的安全底线。
 
 ## 6. 网络模拟器
 

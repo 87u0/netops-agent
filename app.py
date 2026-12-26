@@ -46,7 +46,7 @@ with st.sidebar:
     selected_id = st.selectbox("选择故障场景", list(labels), format_func=lambda x: labels[x])
     mode = st.radio("规划器", ["离线规则（免 API）", "真实 LLM（需 .env）"], index=0)
     provider = "mock" if mode.startswith("离线") else "llm"
-    max_steps = st.slider("最大步数", 3, 12, 8)
+    max_steps = st.slider("最大步数", 3, 16, 12)
     run_clicked = st.button("开始诊断", type="primary", use_container_width=True)
     st.divider()
     st.markdown(

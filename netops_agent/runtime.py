@@ -14,7 +14,7 @@ def build_agent(
     scenario: dict,
     provider: str = "mock",
     llm_config: LLMConfig | None = None,
-    max_steps: int = 8,
+    max_steps: int = 12,
 ) -> Agent:
     sim = NetworkSim(load_topology(), scenario)
     tools = ToolRegistry(sim, RunbookIndex(load_runbooks()))
@@ -31,12 +31,12 @@ def run_scenario(
     scenario: dict,
     provider: str = "mock",
     llm_config: LLMConfig | None = None,
-    max_steps: int = 8,
+    max_steps: int = 12,
 ):
     return build_agent(scenario, provider, llm_config, max_steps).run(
         scenario["ticket"], scenario["id"]
     )
 
 
-def run_by_id(scenario_id: str, provider: str = "mock", max_steps: int = 8):
+def run_by_id(scenario_id: str, provider: str = "mock", max_steps: int = 12):
     return run_scenario(get_scenario(scenario_id), provider=provider, max_steps=max_steps)

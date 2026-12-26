@@ -42,6 +42,7 @@ class NetworkSim:
             "flap_count": 0,
             "broadcast_per_sec": 10,
             "stp": True,
+            "admin_down": False,
         }
 
     def _build(self) -> None:
@@ -73,7 +74,28 @@ class NetworkSim:
     def list_alerts(self) -> list[dict]:
         return self.alerts
 
+    def list_devices(self) -> list[dict]:
+        """设备清单，便于模型把 IP 对应到设备名，减少参数幻觉。"""
+        return [
+            {
+                "name": name,
+                "role": dev.get("role", ""),
+                "mgmt_ip": dev.get("mgmt_ip", ""),
+            }
+            for name, dev in self.devices.items()
+        ]
+
+    def _canonical_device(self, target: str) -> str | None:
+        """把设备名或管理 IP 统一成设备名；找不到返回 None。"""
+        if target in self.devices:
+            return target
+        for name, dev in self.devices.items():
+            if dev.get("mgmt_ip") == target:
+                return name
+        return None
+
     def device_status(self, device: str) -> dict | None:
+        device = self._canonical_device(device) or device
         if device not in self.devices:
             return None
         dev = self.devices[device]
@@ -121,6 +143,7 @@ class NetworkSim:
         return logs[-10:]
 
     def interface_counters(self, device: str, interface: str) -> dict | None:
+        device = self._canonical_device(device) or device
         attrs = self._iface(device, interface)
         if attrs is None:
             return None
@@ -128,6 +151,7 @@ class NetworkSim:
 
     def get_config(self, device: str, keyword: str = "") -> dict | None:
         """返回按块组织的配置片段，按关键字过滤（大小写不敏感）。"""
+        device = self._canonical_device(device) or device
         if device not in self.devices:
             return None
         sections: list[dict] = [
@@ -148,7 +172,7 @@ class NetworkSim:
                 f" speed {v['speed']}",
                 f" stp {'enable' if v['stp'] else 'disable'}",
             ]
-            if v["status"] == "down":
+            if v.get("admin_down"):
                 block.append(" shutdown")
             sections.append({"name": f"interface {name}", "lines": block})
 

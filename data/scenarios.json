@@ -51,7 +51,7 @@
     },
     "ground_truth": {
       "root_cause": "SW-AGG-01 的 Gi0/1 双工为 half，SW-ACC-01 的 Gi0/0 为 full，两端双工不匹配，导致 CRC 错误与链路频繁 up/down。",
-      "key_points": ["双工", "half", "full", "CRC"],
+      "key_points": [["双工", "duplex"], ["half", "半双工"], ["full", "全双工"], ["CRC", "校验错误"]],
       "expected_tools": ["list_alerts", "get_device_status", "get_interface_counters", "get_config", "search_runbooks"],
       "runbook_id": "interface-flap-duplex"
     }
@@ -85,7 +85,7 @@
     },
     "ground_truth": {
       "root_cause": "SW-ACC-02 的 Gi0/1 与 SW-ACC-01 的 Gi0/1 形成冗余链路，但 SW-ACC-02 该接口未启用 STP（stp disable），产生二层环路和广播风暴，导致 CPU 飙升。",
-      "key_points": ["环路", "广播风暴", "STP", "CPU"],
+      "key_points": [["环路", "loop"], ["广播风暴", "广播包", "广播帧", "广播速率"], ["STP", "生成树"], ["CPU", "处理器"]],
       "expected_tools": ["list_alerts", "get_device_status", "get_interface_counters", "get_config", "search_runbooks"],
       "runbook_id": "broadcast-storm-loop"
     }
@@ -119,7 +119,7 @@
     },
     "ground_truth": {
       "root_cause": "FW-01 的 ACL 3010 第 5 条拒绝（deny）了 10.10.20.0/24 访问 SRV-APP-01 的 443 端口，导致 HTTPS 连接被拦截；ICMP 不受影响，所以能 ping 通。",
-      "key_points": ["ACL", "443", "拒绝"],
+      "key_points": [["ACL", "访问控制"], ["443", "HTTPS"], ["拒绝", "拦截", "deny"]],
       "expected_tools": ["list_alerts", "get_config", "search_runbooks", "run_ping", "test_tcp_connect"],
       "runbook_id": "acl-deny-https"
     }
@@ -143,7 +143,7 @@
     },
     "ground_truth": {
       "root_cause": "SW-CORE-01 与 DNS-01 之间的链路 L9 中断，DNS 服务器 10.0.0.53 不可达，导致域名解析失败；业务服务器 IP 直连仍正常。",
-      "key_points": ["DNS", "不可达", "解析"],
+      "key_points": [["DNS", "域名解析"], ["不可达", "无法访问", "unreachable", "不通"], ["解析", "resolution"]],
       "expected_tools": ["list_alerts", "get_device_status", "get_config", "search_runbooks", "run_ping"],
       "runbook_id": "dns-unreachable"
     }

@@ -33,6 +33,15 @@ class ToolRegistry:
                 handler=self.sim.list_alerts,
             ),
             ToolSpec(
+                name="list_devices",
+                description=(
+                    "查看设备清单：设备名、角色、管理 IP。"
+                    "不确定设备名时先调用它；get_device_status 等工具的 device 参数要传设备名而不是 IP。"
+                ),
+                parameters={"type": "object", "properties": {}, "required": []},
+                handler=self.sim.list_devices,
+            ),
+            ToolSpec(
                 name="get_device_status",
                 description="查看设备整体状态：CPU、内存、接口 up/down、OSPF 邻居、最近日志。",
                 parameters={

@@ -51,7 +51,7 @@ def parse_diagnosis(text: str) -> Diagnosis:
 
 
 class Agent:
-    def __init__(self, tools, planner, max_steps: int = 8):
+    def __init__(self, tools, planner, max_steps: int = 12):
         self.tools = tools
         self.planner = planner
         self.max_steps = max_steps

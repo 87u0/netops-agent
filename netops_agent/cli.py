@@ -69,7 +69,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--list", action="store_true", help="列出所有内置场景")
     parser.add_argument("--all", action="store_true", help="依次运行所有场景")
     parser.add_argument("--json", action="store_true", help="输出完整 JSON（含工具轨迹）")
-    parser.add_argument("--max-steps", type=int, default=8, help="Agent 最大步数，默认 8")
+    parser.add_argument("--max-steps", type=int, default=12, help="Agent 最大步数，默认 12")
     return parser
 
 

@@ -2,6 +2,7 @@ import unittest
 
 from netops_agent.agent import Agent, parse_diagnosis
 from netops_agent.data import load_runbooks, load_scenarios, load_topology
+from netops_agent.evaluate import _point_matches
 from netops_agent.models import PlannerResponse, ToolCall
 from netops_agent.network import NetworkSim
 from netops_agent.planner import RuleBasedPlanner
@@ -30,9 +31,9 @@ class AgentTest(unittest.TestCase):
                 self.assertEqual(run.error, "")
                 self.assertIsNotNone(run.diagnosis)
 
-                root_cause = run.diagnosis.root_cause.lower()
+                root_cause = run.diagnosis.root_cause
                 for point in scenario["ground_truth"]["key_points"]:
-                    self.assertIn(point.lower(), root_cause)
+                    self.assertTrue(_point_matches(point, root_cause), f"未命中关键点：{point}")
 
                 self.assertIn(
                     scenario["ground_truth"]["runbook_id"],

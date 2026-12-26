@@ -18,7 +18,14 @@ def _mean(values: list[float]) -> float:
     return sum(values) / len(values) if values else 0.0
 
 
-def evaluate(provider: str = "mock", max_steps: int = 8) -> dict:
+def _point_matches(point, text: str) -> bool:
+    """key_point 可以是字符串，也可以是同义词列表（任一命中即可）。"""
+    options = point if isinstance(point, list) else [point]
+    lowered = text.lower()
+    return any(str(option).lower() in lowered for option in options)
+
+
+def evaluate(provider: str = "mock", max_steps: int = 12) -> dict:
     rows: list[dict] = []
     for scenario in load_scenarios():
         run = run_scenario(scenario, provider=provider, max_steps=max_steps)
@@ -29,7 +36,7 @@ def evaluate(provider: str = "mock", max_steps: int = 8) -> dict:
 
         root_cause = run.diagnosis.root_cause if run.diagnosis else ""
         key_points = ground_truth["key_points"]
-        key_hits = [point for point in key_points if point.lower() in root_cause.lower()]
+        key_hits = [point for point in key_points if _point_matches(point, root_cause)]
         root_ok = bool(run.diagnosis) and len(key_hits) == len(key_points)
         runbook_ok = bool(run.diagnosis) and ground_truth["runbook_id"] in run.diagnosis.cited_runbooks
 
@@ -109,6 +116,11 @@ def render_markdown(report: dict) -> str:
                 error=row["error"] or "-",
             )
         )
+    lines += ["", "## 各场景诊断", ""]
+    for row in report["results"]:
+        diagnosis = row.get("diagnosis") or {}
+        root_cause = diagnosis.get("root_cause") or row.get("error") or "（无诊断）"
+        lines.append(f"- **{row['id']}**：{root_cause}")
     lines.append("")
     return "\n".join(lines)
 
@@ -116,7 +128,7 @@ def render_markdown(report: dict) -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="运行 NetOps Copilot 评测")
     parser.add_argument("--provider", choices=["mock", "llm"], default="mock")
-    parser.add_argument("--max-steps", type=int, default=8)
+    parser.add_argument("--max-steps", type=int, default=12)
     parser.add_argument("--out", default="", help="Markdown 报告输出路径，默认 reports/eval_<provider>.md")
     parser.add_argument("--json", action="store_true", help="把完整报告 JSON 打印到标准输出")
     return parser

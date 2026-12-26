@@ -28,6 +28,12 @@ class NetworkSimTest(unittest.TestCase):
         self.assertTrue(sim.ping("PC-USER-01", "10.0.0.10")["success"])
         self.assertTrue(sim.test_tcp_connect("PC-USER-01", "SRV-APP-01", 443)["connected"])
 
+    def test_device_lookup_by_ip(self):
+        sim = make_sim()
+        self.assertEqual(sim.device_status("10.0.0.1")["device"], "SW-CORE-01")
+        self.assertEqual(sim.interface_counters("10.0.0.1", "Gi0/1")["device"], "SW-CORE-01")
+        self.assertEqual(sim.get_config("10.0.0.1", "ospf")["device"], "SW-CORE-01")
+
     def test_baseline_closed_port(self):
         sim = make_sim()
         result = sim.test_tcp_connect("PC-USER-01", "SRV-APP-01", 8443)
@@ -94,6 +100,10 @@ class NetworkSimTest(unittest.TestCase):
         config = sim.get_config("SW-CORE-01", "dns")
         lines = [line for section in config["sections"] for line in section["lines"]]
         self.assertTrue(any("dns-server 10.0.0.53" in line for line in lines))
+        # 链路中断不是配置 shutdown：接口 down 但不应出现 shutdown 配置
+        dns_config = sim.get_config("DNS-01", "interface")
+        dns_lines = [line for section in dns_config["sections"] for line in section["lines"]]
+        self.assertFalse(any("shutdown" in line for line in dns_lines))
 
 
 if __name__ == "__main__":

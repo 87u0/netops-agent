@@ -13,19 +13,19 @@
 
 ## 功能特性
 
-- **Agent 主循环**：规划 → 调用工具 → 回填观察 → 再规划，最多 8 步，支持工具报错回传与结构化 JSON 结论。
-- **7 个运维工具**：`list_alerts`、`get_device_status`、`get_interface_counters`、`get_config`、`run_ping`、`test_tcp_connect`、`search_runbooks`。
+- **Agent 主循环**：规划 → 调用工具 → 回填观察 → 再规划，最多 12 步，支持工具报错回传与结构化 JSON 结论。
+- **8 个运维工具**：`list_alerts`、`list_devices`、`get_device_status`、`get_interface_counters`、`get_config`、`run_ping`、`test_tcp_connect`、`search_runbooks`。
 - **网络拓扑模拟器**：10 台设备、10 条链路，支持 5 类故障注入；ping/traceroute 基于拓扑图 BFS，支持 ACL 拦截与 DNS 不可达。
 - **Runbook 检索与引用**：中文 2-gram + 英文词项的轻量检索，结论中引用命中的 Runbook id。
 - **双规划器**：`mock`（离线规则，可复现）与 `llm`（OpenAI 兼容接口，Function Calling）。
-- **评测与测试**：5 个场景的离线评测脚本 + 28 个单元测试。
+- **评测与测试**：5 个场景的离线评测脚本 + 31 个单元测试。
 - **Streamlit Demo**：选择场景 → 运行 Agent → 查看工具调用轨迹与诊断结论。
 
 ## 架构
 
 ```mermaid
 flowchart LR
-    A[故障工单 / 告警] --> B[Agent Loop<br/>最多 8 步]
+    A[故障工单 / 告警] --> B[Agent Loop<br/>最多 12 步]
     B <-->|messages + tools| P[Planner<br/>RuleBased / OpenAI 兼容模型]
     B -->|tool_calls| T[Tool Registry<br/>参数校验 / 异常处理]
     T --> S[NetworkSim<br/>拓扑 + 故障注入]
@@ -99,6 +99,8 @@ $ python -m netops_agent.cli -s s4_acl_block --provider mock
 copy .env.example .env
 ```
 
+> `.env` 已加入 `.gitignore`，不要把它提交到 GitHub。真实模型调用会产生费用，注意额度。
+
 编辑 `.env`，填入 `LLM_API_KEY`（默认使用 DeepSeek，也兼容其他 OpenAI 兼容接口）：
 
 ```dotenv
@@ -134,11 +136,22 @@ python -m netops_agent.evaluate --provider llm
 python -m netops_agent.evaluate --provider mock
 ```
 
-结果保存在 [reports/eval_mock.md](reports/eval_mock.md)。当前 `mock` 模式：5 个场景、28 个单元测试全部通过。
+结果保存在 [reports/eval_mock.md](reports/eval_mock.md)（离线回归）与 [reports/eval_llm.md](reports/eval_llm.md)（真实模型）。当前：5 个场景、31 个单元测试全部通过。
 
 > **重要说明**：`mock` 使用规则规划器回放预设诊断路径，数字只能证明工具链、状态机与评测脚本正常工作，**不代表大模型能力**。真实模型效果必须用 `--provider llm` 跑出来；报告会明确标注规划器类型。
->
-> 目前仓库没有预置真实 LLM 的指标——在拿到 API Key 之前，不应把 mock 的 100% 写进简历当作模型效果。
+
+### 真实模型实测（DeepSeek `deepseek-chat`，2026-12-26）
+
+配置 `.env` 后实际运行 `--provider llm`，连续多次评测的结果：
+
+- 根因关键点命中：**4/5 ~ 5/5**（不同运行中个别场景的措辞/信息完整度有差异）
+- Runbook 引用正确：**5/5**
+- 工具召回：**100%**
+- 错误数：**0**
+- 单次平均耗时：约 6.0–7.1 秒
+- 首次接入时曾出现 3/5 根因 + 1 次超步数（`max_steps=8`）；随后补充 `list_devices`、IP→设备名归一化、`max_steps=12`，并修正关键点同义词判定，错误清零。过程记录见 [eval_llm_run1.md](reports/eval_llm_run1.md) 与 [eval_llm_run2.md](reports/eval_llm_run2.md)。
+
+> 注意：只有 5 个场景、单次运行、关键词/同义词匹配，样本很小；不要把它写成“模型准确率 100%”或“生产可用”。真实生产评测需要更大样本、多模型对比和人工复核。
 
 ## 项目结构
 
@@ -158,7 +171,7 @@ netops-agent/
 │  ├─ topology.json            # 设备与链路
 │  ├─ scenarios.json           # 5 个故障场景
 │  └─ runbooks.json            # 7 篇 Runbook（含 2 篇干扰项）
-├─ tests/                      # 28 个单元测试
+├─ tests/                      # 31 个单元测试
 ├─ docs/
 │  ├─ ARCHITECTURE.md          # 架构说明
 │  ├─ INTERVIEW_GUIDE.md       # 面试讲解与高频问答

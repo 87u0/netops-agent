@@ -5,13 +5,12 @@
 **NetOps Copilot — 网络故障诊断智能体** | 2026.12 | Python · Function Calling · Agent · Streamlit
 
 - 实现 Function Calling Agent 主循环：规划 → 工具调用 → 观察回填 → 结构化诊断，支持最大步数保护、工具异常回传与 JSON 容错解析
-- 封装 7 个运维工具（告警、设备状态、接口计数、配置、ping、TCP 探测、Runbook 检索），基于拓扑图 BFS 实现 10 台设备、10 条链路的连通性模拟，覆盖 OSPF MTU、双工不匹配、STP 环路、ACL 拒绝、DNS 不可达 5 类故障
-- 设计 5 个故障场景与 28 个单元测试，搭建离线评测，度量根因命中、Runbook 引用与工具召回；接入 OpenAI 兼容接口（DeepSeek），规则规划器保证无 Key 可演示
+- 封装 8 个运维工具（告警、设备清单、设备状态、接口计数、配置、ping、TCP 探测、Runbook 检索），基于拓扑图 BFS 实现 10 台设备、10 条链路的连通性模拟，覆盖 OSPF MTU、双工不匹配、STP 环路、ACL 拒绝、DNS 不可达 5 类故障
+- 设计 5 个故障场景与 31 个单元测试，搭建离线评测，度量根因命中、Runbook 引用与工具召回；接入 OpenAI 兼容接口（DeepSeek），规则规划器保证无 Key 可演示
+- 在 DeepSeek `deepseek-chat` 上实测 5 个场景：根因关键点 4/5~5/5（多次运行）、Runbook 引用 5/5、工具召回 100%、0 错误
 - 使用 Streamlit 实现可视化 Demo，展示每步工具调用与证据链
 
-如果真实模型已经跑过，再加一条（**数字必须是你自己跑出来的**）：
-
-- 在 DeepSeek 上评测 5 个故障场景：根因命中 X/5，Runbook 引用 X/5，工具召回 X%
+以上真实模型数字来自 2026-12-26 的多次运行；面试前请自己重跑一遍 `--provider llm` 并保留报告（**数字必须是你自己跑出来的**）。
 
 ## 2. 可以放在主简历里的表述
 
@@ -34,6 +33,6 @@
 
 ## 5. Boss 打招呼（这一项）
 
-> HR您好，我是九江学院网络工程27届本科生胡朝俊，应聘AI应用开发实习。我做了一个网络故障诊断Agent（NetOps Copilot）：用Function Calling让模型调用7个运维工具，支持5类故障场景，有28个单元测试和离线评测，GitHub已开源（链接）。我熟悉Python、HTTP API、Function Calling，可立即到岗、实习6个月以上。方便发您简历和Demo吗？
+> HR您好，我是九江学院网络工程27届本科生胡朝俊，应聘AI应用开发实习。我做了一个网络故障诊断Agent（NetOps Copilot）：用Function Calling让模型调用8个运维工具，支持5类故障场景，有31个单元测试和离线评测，并在DeepSeek上实测过，GitHub已开源（链接）。我熟悉Python、HTTP API、Function Calling，可立即到岗、实习6个月以上。方便发您简历和Demo吗？
 
 可按岗位替换关键词：`Function Calling / Agent / RAG / Python`。
