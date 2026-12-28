@@ -2,7 +2,7 @@
 
 > 把网络排障的固定流程「看告警 → 查 Runbook → 查设备/接口/配置 → 验证连通性 → 给结论」做成一个可执行的 Function Calling Agent。
 
-一个面向 **AI 应用开发 / 大模型应用开发实习** 的个人项目：用 Python 从零实现 Agent 主循环、工具注册表、网络拓扑模拟器、Runbook 检索与离线评测，支持接入任意 OpenAI 兼容模型（默认 DeepSeek）。
+一个网络运维诊断方向的个人项目：用 Python 从零实现 Agent 主循环、工具注册表、网络拓扑模拟器、Runbook 检索与离线评测，支持接入任意 OpenAI 兼容模型（默认 DeepSeek）。
 
 ![NetOps Copilot 真实运行截图](docs/images/demo-s4-llm.png)
 
@@ -190,10 +190,7 @@ netops-agent/
 ├─ tests/                      # 31 个单元测试
 ├─ docs/
 │  ├─ ARCHITECTURE.md          # 架构说明
-│  ├─ INTERVIEW_GUIDE.md       # 面试讲解与高频问答
-│  ├─ EVALUATION.md            # 评测说明
-│  ├─ RESUME.md                # 简历写法
-│  └─ EXTENSIONS.md            # 可做的扩展任务
+│  └─ EVALUATION.md            # 评测说明
 └─ reports/eval_mock.md        # 评测报告
 ```
 
@@ -212,10 +209,4 @@ netops-agent/
 - 真实 LLM 的稳定性、token 成本与限流尚未做压力测试；
 - 未做鉴权、审计、并发与流式输出。
 
-这些局限在 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 与 [docs/EVALUATION.md](docs/EVALUATION.md) 中有更详细的说明，也可以作为面试时的「改进方向」。
-
-## 面试前必读
-
-- [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md)：3 分钟讲稿、25 个高频问题、演示脚本、禁忌话术；
-- [docs/RESUME.md](docs/RESUME.md)：可直接改写的简历 bullets；
-- [docs/EXTENSIONS.md](docs/EXTENSIONS.md)：把项目真正变成「你的项目」的 5 个动手任务。
+这些局限在 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 与 [docs/EVALUATION.md](docs/EVALUATION.md) 中有更详细的说明。
