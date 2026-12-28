@@ -10,11 +10,11 @@
 - 在 DeepSeek `deepseek-chat` 上实测 5 个场景：根因关键点 4/5~5/5（多次运行）、Runbook 引用 5/5、工具召回 100%、0 错误
 - 使用 Streamlit 实现可视化 Demo，展示每步工具调用与证据链
 
-以上真实模型数字来自 2026-12-26 的多次运行；面试前请自己重跑一遍 `--provider llm` 并保留报告（**数字必须是你自己跑出来的**）。
+以上真实模型数字来自 2026-12-26 至 2026-12-28 的多次运行；面试前请自己重跑一遍 `--provider llm` 并保留报告（**数字必须是你自己跑出来的**）。
 
 ## 2. 可以放在主简历里的表述
 
-- 顶部链接：GitHub 仓库、在线 Demo（如果做了公网部署）、60 秒演示视频
+- 顶部链接：GitHub 仓库 `https://github.com/87u0/netops-agent`、在线 Demo（如果做了公网部署）、60 秒演示视频
 - 技能栏新增：`Function Calling`、`Agent`、`JSON Schema`、`OpenAI 兼容 API`、`Streamlit`（只写你能答上来的）
 - 自我评价可写：网络工程背景 + 大模型应用开发实践，能把专业场景拆成工具与流程
 
@@ -33,6 +33,6 @@
 
 ## 5. Boss 打招呼（这一项）
 
-> HR您好，我是九江学院网络工程27届本科生胡朝俊，应聘AI应用开发实习。我做了一个网络故障诊断Agent（NetOps Copilot）：用Function Calling让模型调用8个运维工具，支持5类故障场景，有31个单元测试和离线评测，并在DeepSeek上实测过，GitHub已开源（链接）。我熟悉Python、HTTP API、Function Calling，可立即到岗、实习6个月以上。方便发您简历和Demo吗？
+> HR您好，我是九江学院网络工程27届本科生胡朝俊，应聘AI应用开发实习。我做了一个网络故障诊断Agent（NetOps Copilot）：用Function Calling让模型调用8个运维工具，支持5类故障场景，有31个单元测试和离线评测，并在DeepSeek上实测过，GitHub已开源：https://github.com/87u0/netops-agent 。我熟悉Python、HTTP API、Function Calling，可立即到岗、实习6个月以上。方便发您简历和Demo吗？
 
 可按岗位替换关键词：`Function Calling / Agent / RAG / Python`。
