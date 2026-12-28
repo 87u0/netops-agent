@@ -14,7 +14,7 @@
 
 ## 2. 可以放在主简历里的表述
 
-- 顶部链接：GitHub 仓库 `https://github.com/87u0/netops-agent`、在线 Demo（如果做了公网部署）、60 秒演示视频
+- 顶部链接：GitHub 仓库 `https://github.com/87u0/netops-agent`、在线 Demo `https://www.modelscope.cn/studios/huzhoajun/netops-copilot`、60 秒演示视频
 - 技能栏新增：`Function Calling`、`Agent`、`JSON Schema`、`OpenAI 兼容 API`、`Streamlit`（只写你能答上来的）
 - 自我评价可写：网络工程背景 + 大模型应用开发实践，能把专业场景拆成工具与流程
 

@@ -8,6 +8,8 @@
 
 *截图：DeepSeek `deepseek-chat` 在 `s4_acl_block` 上的一次真实诊断（6 次工具调用，约 5.8 秒）。离线规则模式无需 API Key。*
 
+**在线体验**：[ModelScope Studio](https://www.modelscope.cn/studios/huzhoajun/netops-copilot)（国内访问；在线 Demo 未配置 LLM Key，默认使用离线规则模式；上面截图是本地 DeepSeek 运行结果）。
+
 ## 为什么做这个项目
 
 - **结合本专业**：网络工程背景 + 大模型应用，不是再写一个通用聊天机器人，而是把「网络排障」这个具体场景做成 Agent。
