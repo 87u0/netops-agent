@@ -40,11 +40,36 @@ def render_trace(run) -> None:
 scenarios = get_scenarios()
 labels = {s["id"]: f"{s['id']} · {s['title']}" for s in scenarios}
 
+
+def _qp(name: str, default: str = "") -> str:
+    """读取 URL 查询参数；重复参数取第一个。"""
+    value = st.query_params.get(name, default)
+    if isinstance(value, list):
+        return value[0] if value else default
+    return value or default
+
+
+qp_scenario = _qp("scenario", list(labels)[0])
+qp_provider = _qp("provider", "mock")
+qp_autorun = _qp("autorun") in ("1", "true", "yes")
+if qp_scenario not in labels:
+    qp_scenario = list(labels)[0]
+
 with st.sidebar:
     st.title("NetOps Copilot")
     st.caption("网络故障诊断智能体 · Function Calling")
-    selected_id = st.selectbox("选择故障场景", list(labels), format_func=lambda x: labels[x])
-    mode = st.radio("规划器", ["离线规则（免 API）", "真实 LLM（需 .env）"], index=0)
+    selected_id = st.selectbox(
+        "选择故障场景",
+        list(labels),
+        index=list(labels).index(qp_scenario),
+        format_func=lambda x: labels[x],
+    )
+    mode_options = ["离线规则（免 API）", "真实 LLM（需 .env）"]
+    mode = st.radio(
+        "规划器",
+        mode_options,
+        index=1 if qp_provider == "llm" else 0,
+    )
     provider = "mock" if mode.startswith("离线") else "llm"
     max_steps = st.slider("最大步数", 3, 16, 12)
     run_clicked = st.button("开始诊断", type="primary", use_container_width=True)
@@ -53,7 +78,8 @@ with st.sidebar:
         "**说明**\n"
         "- 离线规则规划器用于 Demo/回归测试，不代表模型能力\n"
         "- 真实 LLM 模式读取 `.env` 中的 `LLM_API_KEY`（或 `DEEPSEEK_API_KEY`）\n"
-        "- 所有设备与故障均为内置模拟数据，不连接真实网络"
+        "- 所有设备与故障均为内置模拟数据，不连接真实网络\n"
+        "- 支持 URL 参数自动运行：`?scenario=s4_acl_block&provider=mock&autorun=1`"
     )
 
 scenario = next(s for s in scenarios if s["id"] == selected_id)
@@ -74,12 +100,15 @@ with right:
     )
 
 state_key = f"{selected_id}:{provider}:{max_steps}"
-if run_clicked:
+auto_key = f"{selected_id}:{provider}"
+auto_run = qp_autorun and st.session_state.get("autorun_key") != auto_key
+if run_clicked or auto_run:
     with st.spinner("Agent 正在思考并调用工具……"):
         st.session_state["last_run"] = run_scenario(
             scenario, provider=provider, max_steps=max_steps
         )
         st.session_state["last_run_key"] = state_key
+        st.session_state["autorun_key"] = auto_key
 
 run = st.session_state.get("last_run") if st.session_state.get("last_run_key") == state_key else None
 

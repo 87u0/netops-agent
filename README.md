@@ -4,6 +4,10 @@
 
 一个面向 **AI 应用开发 / 大模型应用开发实习** 的个人项目：用 Python 从零实现 Agent 主循环、工具注册表、网络拓扑模拟器、Runbook 检索与离线评测，支持接入任意 OpenAI 兼容模型（默认 DeepSeek）。
 
+![NetOps Copilot 真实运行截图](docs/images/demo-s4-llm.png)
+
+*截图：DeepSeek `deepseek-chat` 在 `s4_acl_block` 上的一次真实诊断（6 次工具调用，约 5.8 秒）。离线规则模式无需 API Key。*
+
 ## 为什么做这个项目
 
 - **结合本专业**：网络工程背景 + 大模型应用，不是再写一个通用聊天机器人，而是把「网络排障」这个具体场景做成 Agent。
@@ -92,6 +96,16 @@ $ python -m netops_agent.cli -s s4_acl_block --provider mock
 ```
 
 > Windows 下如果重定向输出时中文乱码，先执行 `chcp 65001` 或设置 `$env:PYTHONIOENCODING="utf-8"`。
+
+### 自动运行参数
+
+`streamlit run app.py` 后，可以用 URL 查询参数直接打开某个场景的运行结果（适合截图/录屏）：
+
+```text
+http://127.0.0.1:8501/?scenario=s4_acl_block&provider=mock&autorun=1
+```
+
+`provider` 可选 `mock` 或 `llm`；`llm` 需要 `.env` 中的 API Key。
 
 ## 接入真实模型
 
